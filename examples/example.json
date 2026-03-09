@@ -1,0 +1,18 @@
+{
+  "boxWidth": 200,
+  "boxDepth": 100,
+  "boxHeight": 50,
+  "bottomThickness": 3,
+  "outerWallThickness": 3,
+  "dividerThickness": 2,
+  "bottom": false,
+  "dividerCountX": 1,
+  "dividerCountY": 2,
+  "walls": {
+    "left": true,
+    "right": true,
+    "front": false,
+    "back": true
+  },
+  "units": "mm"
+}

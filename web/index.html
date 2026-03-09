@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Box Drawer Divider</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Parametric box and drawer divider generator. Create divider layouts from dimensions."
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page-max-width: 900px;
+        --card-bg-light: rgba(255, 255, 255, 0.82);
+        --card-bg-dark: rgba(15, 23, 42, 0.9);
+        --card-border-light: rgba(148, 163, 184, 0.6);
+        --card-border-dark: rgba(30, 64, 175, 0.8);
+        --input-bg-light: rgba(15, 23, 42, 0.02);
+        --input-bg-dark: rgba(15, 23, 42, 0.9);
+        --input-border: rgba(148, 163, 184, 0.9);
+        --accent: #2563eb;
+        --accent-dark: #60a5fa;
+        --error: crimson;
+        --muted-text: rgba(100, 116, 139, 0.95);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #0f172a;
+        background:
+          radial-gradient(circle at top, rgba(59, 130, 246, 0.22), transparent 55%),
+          radial-gradient(circle at bottom, rgba(8, 47, 73, 0.8), #020617 70%);
+      }
+      @media (prefers-color-scheme: dark) { body { color: #e5e7eb; } }
+      .page { width: 100%; max-width: var(--page-max-width); }
+      header { margin-bottom: 20px; }
+      h1 { margin: 0 0 4px; font-size: clamp(1.7rem, 2.1vw, 2.1rem); letter-spacing: -0.03em; }
+      .subheading { margin: 0; font-size: 0.9rem; color: var(--muted-text); }
+      main.layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+      @media (max-width: 768px) { main.layout { grid-template-columns: minmax(0, 1fr); } }
+      .card {
+        position: relative;
+        padding: 16px 18px 18px;
+        border-radius: 16px;
+        background: var(--card-bg-light);
+        border: 1px solid var(--card-border-light);
+        box-shadow: 0 18px 60px rgba(15, 23, 42, 0.5), 0 0 0 1px rgba(15, 23, 42, 0.2);
+        backdrop-filter: blur(18px);
+      }
+      @media (prefers-color-scheme: dark) {
+        .card { background: var(--card-bg-dark); border-color: var(--card-border-dark); }
+      }
+      .card-title { margin: 0 0 8px; font-size: 1rem; font-weight: 600; }
+      .card-description { margin: 0 0 14px; font-size: 0.85rem; color: var(--muted-text); }
+      form { display: flex; flex-direction: column; gap: 10px; }
+      .field-group { display: flex; gap: 10px; }
+      .field { flex: 1; }
+      label { display: block; font-size: 0.8rem; font-weight: 500; margin-bottom: 4px; }
+      .hint { display: block; margin-top: 4px; font-size: 0.75rem; color: var(--muted-text); }
+      input[type="number"], select {
+        width: 100%;
+        padding: 7px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--input-border);
+        background: var(--input-bg-light);
+        font-size: 0.85rem;
+        color: inherit;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      }
+      @media (prefers-color-scheme: dark) {
+        input[type="number"], select { background: var(--input-bg-dark); border-color: rgba(148, 163, 184, 0.8); }
+      }
+      input:focus, select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.4);
+      }
+      button[type="submit"] {
+        margin-top: 6px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: none;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #f9fafb;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        box-shadow: 0 14px 30px rgba(37, 99, 235, 0.55), 0 0 0 1px rgba(15, 23, 42, 0.4);
+        transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      }
+      button[type="submit"]:hover { transform: translateY(-1px); filter: brightness(1.05); }
+      #status {
+        margin-top: 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        padding: 8px 10px;
+        background: rgba(15, 23, 42, 0.02);
+      }
+      .status-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-text); margin-bottom: 4px; }
+      .status-body { font-size: 0.8rem; white-space: pre-line; }
+      .inline-checkbox { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+      .inline-checkbox input[type="checkbox"] { width: 16px; height: 16px; }
+      aside .sidebar-title { margin: 0 0 6px; font-size: 0.9rem; font-weight: 600; }
+      .sidebar-text { margin: 0 0 10px; font-size: 0.8rem; color: var(--muted-text); }
+      .links-list { margin: 0; padding-left: 18px; font-size: 0.8rem; }
+      .links-list li { margin-top: 4px; }
+      a { color: #2563eb; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      @media (prefers-color-scheme: dark) { a { color: #60a5fa; } }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <h1>Box Drawer Divider</h1>
+        <p class="subheading">Parametric divider generator for boxes and drawers. Set dimensions and generate layouts.</p>
+      </header>
+      <main class="layout">
+        <section class="card">
+          <h2 class="card-title">Generator</h2>
+          <p class="card-description">Box dimensions (outer limit). Add external walls; wall thickness is subtracted on that side. Dividers in X and Y directions (e.g. 1–2 = 1×2 grid). Output: STL.</p>
+          <form id="generator-form">
+            <div class="field-group">
+              <div class="field">
+                <label for="boxWidth">Box width [mm] <span class="hint">Outer width (limit).</span></label>
+                <input id="boxWidth" name="boxWidth" type="number" min="1" step="1" required value="200" />
+              </div>
+              <div class="field">
+                <label for="boxDepth">Box depth [mm] <span class="hint">Outer depth (limit).</span></label>
+                <input id="boxDepth" name="boxDepth" type="number" min="1" step="1" required value="100" />
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field">
+                <label for="boxHeight">Box height [mm] <span class="hint">Height of walls and dividers.</span></label>
+                <input id="boxHeight" name="boxHeight" type="number" min="1" step="1" required value="50" />
+              </div>
+              <div class="field">
+                <label for="bottomThickness">Bottom thickness [mm] <span class="hint">Base plate (when enabled).</span></label>
+                <input id="bottomThickness" name="bottomThickness" type="number" min="0.1" step="0.1" required value="3" />
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field">
+                <label for="outerWallThickness">Outer wall thickness [mm] <span class="hint">Left, right, front, back walls.</span></label>
+                <input id="outerWallThickness" name="outerWallThickness" type="number" min="0.1" step="0.1" required value="3" />
+              </div>
+              <div class="field">
+                <label for="dividerThickness">Divider thickness [mm] <span class="hint">Inner dividers (X/Y).</span></label>
+                <input id="dividerThickness" name="dividerThickness" type="number" min="0.1" step="0.1" required value="2" />
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field">
+                <label for="dividerCountX">Dividers (X direction) <span class="hint">Count along width (e.g. 1 → 2 cells).</span></label>
+                <input id="dividerCountX" name="dividerCountX" type="number" min="0" step="1" value="1" />
+              </div>
+              <div class="field">
+                <label for="dividerCountY">Dividers (Y direction) <span class="hint">Count along depth (e.g. 2 → 3 cells).</span></label>
+                <input id="dividerCountY" name="dividerCountY" type="number" min="0" step="1" value="2" />
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field">
+                <label class="inline-checkbox">
+                  <input type="checkbox" id="wallLeft" name="wallLeft" /> Left wall
+                </label>
+              </div>
+              <div class="field">
+                <label class="inline-checkbox">
+                  <input type="checkbox" id="wallRight" name="wallRight" /> Right wall
+                </label>
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field">
+                <label class="inline-checkbox">
+                  <input type="checkbox" id="wallFront" name="wallFront" /> Front wall
+                </label>
+              </div>
+              <div class="field">
+                <label class="inline-checkbox">
+                  <input type="checkbox" id="wallBack" name="wallBack" checked /> Back wall
+                </label>
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field">
+                <label class="inline-checkbox">
+                  <input type="checkbox" id="bottom" name="bottom" checked /> Bottom (base plate)
+                </label>
+                <span class="hint">Uncheck for dividers-only (e.g. inside existing drawer).</span>
+              </div>
+            </div>
+            <button type="submit">Generate STL</button>
+            <div id="status">
+              <div class="status-label">Output</div>
+              <div class="status-body">Set parameters and click Generate to create divider output.</div>
+            </div>
+          </form>
+        </section>
+        <aside class="card">
+          <h2 class="sidebar-title">About</h2>
+          <p class="sidebar-text">Use the same parameters as the CLI JSON input. Build for GitHub Pages with <code>npm run build-web</code> and deploy the <code>docs/</code> folder.</p>
+          <h3 class="sidebar-title" style="margin-top: 14px;">Related generators</h3>
+          <p class="sidebar-text">Other parametric STL tools (CLI + web):</p>
+          <ul class="links-list">
+            <li><a href="https://github.com/michalmietlinski/hole-generator" target="_blank" rel="noreferrer">Hole Covers</a> · <a href="https://michalmietlinski.github.io/hole-generator/" target="_blank" rel="noreferrer">Live</a></li>
+            <li><a href="https://github.com/michalmietlinski/adapter-generator" target="_blank" rel="noreferrer">Adapter (vacuum/tool)</a> · <a href="https://michalmietlinski.github.io/adapter-generator/" target="_blank" rel="noreferrer">Live</a></li>
+            <li><a href="https://github.com/michalmietlinski/washer_generator" target="_blank" rel="noreferrer">Washer</a> · <a href="https://michalmietlinski.github.io/washer_generator/" target="_blank" rel="noreferrer">Live</a></li>
+            <li><a href="https://github.com/michalmietlinski/braille-label-generator" target="_blank" rel="noreferrer">Braille labels</a> · <a href="https://michalmietlinski.github.io/braille-label-generator/" target="_blank" rel="noreferrer">Live</a></li>
+            <li><a href="https://github.com/michalmietlinski/plant-cover-generator" target="_blank" rel="noreferrer">Plant cover</a> · <a href="https://michalmietlinski.github.io/plant-cover-generator/" target="_blank" rel="noreferrer">Live</a></li>
+          </ul>
+        </aside>
+      </main>
+    </div>
+    <script src="main.js"></script>
+  </body>
+</html>
