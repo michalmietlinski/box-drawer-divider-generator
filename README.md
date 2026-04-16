@@ -48,7 +48,7 @@ Other parametric STL generators (same pattern: CLI + web, GitHub Pages):
 | Adapter (vacuum/tool) | [adapter-generator](https://github.com/michalmietlinski/adapter-generator) | [adapter-generator](https://michalmietlinski.github.io/adapter-generator/) |
 | Washer | [washer_generator](https://github.com/michalmietlinski/washer_generator) | [washer_generator](https://michalmietlinski.github.io/washer_generator/) |
 | Braille labels | [braille-label-generator](https://github.com/michalmietlinski/braille-label-generator) | [Braille Label Generator](https://michalmietlinski.github.io/braille-label-generator/) |
-| Plant cover | [plant-cover-generator](https://github.com/michalmietlinski/plant-cover-generator) | [plant-cover-generator](https://michalmietlinski.github.io/plant-cover-generator/) |
+| Plant cover | [plant-cover-generator](https://github.com/michalmietlinski/plant-cover-generator) | — (no GitHub Pages) |
 
 ## License
 
